@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONC - PARTE 6</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0c0a1a;
+            background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.1) 1px, transparent 0);
+            background-size: 20px 20px;
+            touch-action: manipulation;
+            overflow-y: auto;
+        }
+        .main-container {
+            background: linear-gradient(170deg, #1e1b4b 0%, #0c0a1a 100%);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .option-button {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out, background-color 0.2s;
+            border-bottom-width: 4px;
+        }
+        .option-button:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .option-button:active {
+            transform: translateY(-1px);
+        }
+        #feedback {
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        }
+        .screen {
+            min-height: 100vh;
+            width: 100%;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        .video-container { 
+            position: relative; 
+            padding-bottom: 56.25%; 
+            height: 0; 
+            overflow: hidden; 
+            max-width: 100%; 
+            background: #000; 
+            border-radius: 1rem; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2); 
+        }
+        .video-container iframe { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+        }
+        .loader {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid #a78bfa;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="main-container">
+
+    <!-- Tela de Login / Cadastro -->
+    <div id="login-screen" class="screen">
+        <div class="glass-card p-6 sm:p-8 rounded-2xl shadow-xl max-w-md w-full text-center text-white">
+            <div id="login-form">
+                <h1 class="text-3xl sm:text-4xl font-bold text-violet-300">Acessar Jogo</h1>
+                <p class="text-violet-200 mt-4">Digite seu código e senha para entrar.</p>
+                <input type="text" id="login-code" placeholder="Seu código" class="mt-8 w-full text-xl p-3 rounded-xl border-2 border-violet-400 bg-white/10 placeholder-violet-300">
+                <input type="password" id="login-password" placeholder="Sua senha" class="mt-4 w-full text-xl p-3 rounded-xl border-2 border-violet-400 bg-white/10 placeholder-violet-300">
+                <button id="login-button" class="mt-6 w-full bg-gradient-to-r from-purple-500 to-indigo-500 text-white text-2xl font-bold py-3 rounded-xl shadow-lg hover:shadow-purple-500/50 transition flex items-center justify-center option-button border-purple-700">
+                    <span class="button-text">Entrar</span>
+                    <div class="loader hidden ml-3"></div>
+                </button>
+                <p id="login-message" class="text-red-400 mt-4 h-5"></p>
+                <div class="flex space-x-2 mt-2">
+                    <button id="go-to-register" class="w-1/2 text-violet-300 hover:underline">Não tenho cadastro</button>
+                    <button id="view-ranking-button" class="w-1/2 text-violet-300 hover:underline">Ver Ranking</button>
+                </div>
+            </div>
+            <div id="register-form" class="hidden">
+                <h1 class="text-3xl sm:text-4xl font-bold text-violet-300">Criar Cadastro</h1>
+                <p class="text-violet-200 mt-4">Preencha seus dados para criar um acesso.</p>
+                <input type="text" id="register-name" placeholder="Nome Completo" class="mt-8 w-full text-xl p-3 rounded-xl border-2 border-violet-400 bg-white/10 placeholder-violet-300">
+                <select id="register-class" class="mt-4 w-full text-xl p-3 rounded-xl border-2 border-violet-400 bg-white/10 placeholder-violet-300">
+                    <option value="" class="text-black">Selecione sua turma</option>
+                    <option value="5º Ano A" class="text-black">5º Ano A</option>
+                    <option value="5º Ano B" class="text-black">5º Ano B</option>
+                </select>
+                <input type="text" id="register-code" placeholder="Crie um código de acesso" class="mt-4 w-full text-xl p-3 rounded-xl border-2 border-violet-400 bg-white/10 placeholder-violet-300">
+                <input type="password" id="register-password" placeholder="Crie uma senha" class="mt-4 w-full text-xl p-3 rounded-xl border-2 border-violet-400 bg-white/10 placeholder-violet-300">
+                <button id="register-button" class="mt-6 w-full bg-gradient-to-r from-green-500 to-emerald-500 text-white text-2xl font-bold py-3 rounded-xl shadow-lg hover:shadow-green-500/50 transition flex items-center justify-center option-button border-green-700">
+                    <span class="button-text">Cadastrar e Entrar</span>
+                    <div class="loader hidden ml-3"></div>
+                </button>
+                <p id="register-message" class="text-red-400 mt-4 h-5"></p>
+                <button id="back-to-login" class="mt-2 text-violet-300 hover:underline">Já tenho cadastro</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela do Vídeo -->
+    <div id="video-screen" class="screen hidden">
+        <div class="glass-card p-6 sm:p-8 rounded-2xl shadow-xl max-w-3xl w-full text-center text-white">
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-violet-300">Vamos aprender!</h2>
+            <p class="text-base sm:text-lg text-violet-200 mt-2 mb-4">Assista ao vídeo para revisar e ganhar até 1000 pontos!</p>
+            <div class="mb-4 bg-white/10 rounded-full px-6 py-2 inline-block">
+                <span class="text-2xl font-semibold text-violet-200">Pontos: <span class="score-display">0</span></span>
+            </div>
+            <div class="video-container">
+                <div id="player"></div>
+            </div>
+            <button id="continue-btn" class="mt-8 w-full bg-gradient-to-r from-green-500 to-emerald-500 text-white text-2xl sm:text-3xl font-bold py-3 sm:py-4 rounded-xl shadow-lg transition transform hover:shadow-green-500/50 opacity-50 cursor-not-allowed option-button border-green-700" disabled>
+                Ir para o Jogo!
+            </button>
+            <button id="skip-video-btn" class="mt-2 text-gray-400 hover:text-gray-200 hover:underline">Pular vídeo (não ganha pontos)</button>
+        </div>
+    </div>
+
+    <!-- Tela do Jogo (Quiz) -->
+    <div id="game-screen" class="screen hidden">
+        <div class="w-full max-w-4xl">
+             <header class="text-center mb-4 sm:mb-8 w-full">
+                 <div class="flex justify-center items-center w-full">
+                     <div class="glass-card rounded-full px-4 sm:px-6 py-2">
+                         <span class="text-xl sm:text-2xl font-semibold text-violet-200">Pontos: <span class="score-display">0</span></span>
+                     </div>
+                 </div>
+                 <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-white mt-4" style="text-shadow: 0 0 15px rgba(167, 139, 250, 0.7);">
+                     ONC - PARTE 6
+                 </h1>
+                  <p class="text-lg sm:text-xl text-violet-300 mt-2">Olá, <span id="player-firstname"></span>! Escolha a resposta certa.</p>
+             </header>
+            <main class="w-full glass-card p-6 sm:p-8 rounded-2xl shadow-xl text-center">
+                <div id="question-container" class="mb-6 sm:mb-8 text-xl sm:text-2xl md:text-3xl font-semibold text-white min-h-[6rem] flex items-center justify-center">
+                    <!-- A pergunta aparecerá aqui -->
+                </div>
+                <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                    <!-- As opções aparecerão aqui -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Tela Final (Game Over) -->
+    <div id="end-screen" class="screen hidden">
+        <div class="glass-card p-6 sm:p-8 rounded-2xl shadow-xl max-w-3xl w-full text-center my-8 text-white">
+            <div id="end-screen-content">
+                <h1 class="text-3xl sm:text-4xl font-bold text-violet-300">Fim de Jogo!</h1>
+                <p id="final-message" class="text-lg text-violet-200 mt-4 font-semibold"></p>
+                <p id="bonus-message" class="text-lg text-green-400 mt-2 font-semibold"></p>
+                <div class="flex justify-center items-center my-6 text-violet-200">
+                    <div class="text-xl"><strong>Pontos:</strong> <span id="final-score">0</span></div>
+                </div>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-violet-300 mt-6 mb-4">Ranking (Top 100)</h2>
+            <div class="overflow-y-auto h-64 bg-white/5 rounded-lg">
+                <table class="w-full text-left">
+                    <thead class="bg-white/10 sticky top-0">
+                        <tr>
+                            <th class="p-2">#</th>
+                            <th class="p-2">Nome</th>
+                            <th class="p-2">Pontos</th>
+                            <th class="p-2">Turma</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ranking-body">
+                        <tr><td colspan="4" class="p-8 text-center"><div class="loader mx-auto"></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <button id="play-again-button" class="mt-8 w-full bg-gradient-to-r from-yellow-500 to-orange-500 text-white text-2xl sm:text-3xl font-bold py-3 rounded-xl shadow-lg hover:shadow-yellow-500/50 transition option-button border-yellow-700">
+                Jogar Novamente
+            </button>
+            <button id="back-from-ranking-button" class="mt-8 w-full bg-gray-500 text-white text-2xl sm:text-3xl font-bold py-3 rounded-xl shadow-lg hover:bg-gray-600 transition hidden option-button border-gray-700">
+                Voltar
+            </button>
+        </div>
+    </div>
+
+    <div id="feedback" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 p-6 sm:p-8 rounded-2xl text-white text-2xl font-bold shadow-2xl opacity-0 pointer-events-none w-11/12 max-w-sm text-center"></div>
+   
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyvzdtou17UCu8lmOFg9fxVEaLg1FnWcvexCYUZzqNLcUhiE6mZW_OkxeeI874AXZRT/exec';
+        const NOME_DESTE_JOGO = "ONC - PARTE 6";
+
+        // --- ELEMENTOS DO DOM ---
+        const loginScreen = document.getElementById('login-screen');
+        const videoScreen = document.getElementById('video-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        const continueBtn = document.getElementById('continue-btn');
+        const skipVideoBtn = document.getElementById('skip-video-btn');
+        const loginForm = document.getElementById('login-form');
+        const loginCodeInput = document.getElementById('login-code');
+        const loginPasswordInput = document.getElementById('login-password');
+        const loginButton = document.getElementById('login-button');
+        const loginMessage = document.getElementById('login-message');
+        const goToRegisterButton = document.getElementById('go-to-register');
+        const registerForm = document.getElementById('register-form');
+        const registerNameInput = document.getElementById('register-name');
+        const registerClassInput = document.getElementById('register-class');
+        const registerCodeInput = document.getElementById('register-code');
+        const registerPasswordInput = document.getElementById('register-password');
+        const registerButton = document.getElementById('register-button');
+        const registerMessage = document.getElementById('register-message');
+        const backToLoginButton = document.getElementById('back-to-login');
+        const playerFirstNameEl = document.getElementById('player-firstname');
+        const finalMessageEl = document.getElementById('final-message');
+        const viewRankingButton = document.getElementById('view-ranking-button');
+        const backFromRankingButton = document.getElementById('back-from-ranking-button');
+        const playAgainButton = document.getElementById('play-again-button');
+        const endScreenContent = document.getElementById('end-screen-content');
+        const questionContainer = document.getElementById('question-container');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackEl = document.getElementById('feedback');
+        const bonusMessageEl = document.getElementById('bonus-message');
+
+        // --- ESTADO DO JOGO ---
+        let score = 0;
+        let startTime;
+        let loggedInUser = null;
+        let videoPointsInvalidated = false;
+        let currentQuestionIndex = 0;
+        let shuffledQuestions = [];
+
+        // --- BANCO DE PERGUNTAS COM EXPLICAÇÕES E PONTOS ---
+        const questions = [
+            {
+                question: 'Qual é a principal razão pela qual as constelações parecem ter o mesmo formato há milhares de anos?',
+                options: ['As estrelas que formam as constelações estão muito próximas umas das outras.', 'As estrelas são tão distantes que seus movimentos levam milhares de anos para serem percebidos.', 'A Terra não se move, então as constelações também não.', 'Cada estrela de uma constelação tem a mesma idade e brilho.', 'As constelações são figuras que só existem na imaginação das pessoas.'],
+                answer: 'As estrelas são tão distantes que seus movimentos levam milhares de anos para serem percebidos.',
+                explanation: 'Devido à imensa distância das estrelas, seus movimentos próprios são tão lentos em nossa perspectiva que o formato das constelações muda apenas em escalas de tempo de milhares de anos.',
+                points: 20
+            },
+            {
+                question: 'Para que as pessoas, desde os primeiros seres humanos, utilizavam as constelações?',
+                options: ['Apenas para contar histórias sobre deuses e heróis.', 'Para se orientar na navegação, para a agricultura e para a contagem do tempo.', 'Para prever o futuro e fazer adivinhações.', 'Para estudar a formação de novos planetas.', 'Para decorar o céu e tornar a noite mais bonita.'],
+                answer: 'Para se orientar na navegação, para a agricultura e para a contagem do tempo.',
+                explanation: 'As constelações serviam como um GPS natural para marinheiros, um calendário para agricultores saberem a época de plantar e colher, e um marcador para contar o tempo.',
+                points: 20
+            },
+            {
+                question: 'Qual das seguintes constelações é um símbolo do Brasil e está presente na nossa bandeira?',
+                options: ['Órion (Três Marias)', 'Escorpião', 'Centauro', 'Cruzeiro do Sul', 'Pégaso'],
+                answer: 'Cruzeiro do Sul',
+                explanation: 'O Cruzeiro do Sul é a nossa constelação, um dos símbolos mais conhecidos do Brasil e aparece na bandeira.',
+                points: 10
+            },
+            {
+                question: 'As "Três Marias" são estrelas que fazem parte de qual constelação?',
+                options: ['Escorpião', 'Cruzeiro do Sul', 'Órion', 'Centauro', 'Touro'],
+                answer: 'Órion',
+                explanation: 'As Três Marias formam o cinturão do guerreiro Órion, uma das constelações mais fáceis de encontrar.',
+                points: 10
+            },
+            {
+                question: 'Qual a principal vantagem de usar um aplicativo de astronomia no celular para observar o céu?',
+                options: ['Substitui completamente a necessidade de aprender sobre as constelações.', 'Funciona apenas em locais com internet de alta velocidade.', 'Permite identificar estrelas e constelações em tempo real apenas apontando o celular para o céu.', 'É um equipamento caro e difícil de usar.', 'Serve apenas para decorar as estrelas.'],
+                answer: 'Permite identificar estrelas e constelações em tempo real apenas apontando o celular para o céu.',
+                explanation: 'Os aplicativos usam GPS e bússola digital para mostrar exatamente o que está no céu no momento, sobrepondo informações na tela do celular.',
+                points: 20
+            },
+            {
+                question: 'Por que os mapas celestes tradicionais (de papel) ainda são úteis, mesmo com a existência de aplicativos?',
+                options: ['Eles são mais precisos que os aplicativos.', 'Não precisam de bateria e ajudam a entender o movimento geral do céu.', 'Permitem ver objetos que os aplicativos não mostram.', 'São usados apenas por astrônomos profissionais.', 'Só mostram o céu de uma região específica do mundo.'],
+                answer: 'Não precisam de bateria e ajudam a entender o movimento geral do céu.',
+                explanation: 'Mapas de papel são independentes de energia e são excelentes para visualizar o céu como um todo e compreender seus movimentos fundamentais sem depender de tecnologia.',
+                points: 20
+            },
+            {
+                question: 'Qual recurso incrível alguns aplicativos de astronomia oferecem que permite ver como o céu era ou será em diferentes épocas?',
+                options: ['Filtros de cor.', 'Modo noturno vermelho.', 'Máquina do tempo ou simulação temporal.', 'Alertas de chuva.', 'Banco de dados de receitas.'],
+                answer: 'Máquina do tempo ou simulação temporal.',
+                explanation: 'Muitos aplicativos permitem que o usuário defina uma data e hora diferentes para ver como o céu se parecia no passado ou como se parecerá no futuro.',
+                points: 30
+            },
+            {
+                question: 'Para usar um aplicativo de astronomia, qual etapa de preparação é essencial para que ele saiba onde você está no planeta?',
+                options: ['Conectar um telescópio.', 'Baixar todas as constelações.', 'Permitir acesso à localização (GPS).', 'Limpar a tela do celular.', 'Ativar o modo avião.'],
+                answer: 'Permitir acesso à localização (GPS).',
+                explanation: 'O GPS é fundamental para que o aplicativo saiba sua posição exata e possa mostrar o céu corretamente a partir do seu ponto de vista.',
+                points: 10
+            },
+            {
+                question: 'Qual é a principal razão para se afastar das cidades ao observar o céu noturno?',
+                options: ['Para evitar o barulho dos carros.', 'Para ter mais espaço para montar o equipamento.', 'A poluição luminosa das cidades ofusca as estrelas.', 'Para ficar mais perto do polo sul celeste.', 'Porque o ar da cidade é muito úmido.'],
+                answer: 'A poluição luminosa das cidades ofusca as estrelas.',
+                explanation: 'As luzes artificiais das cidades (poluição luminosa) iluminam o céu, dificultando a visão de estrelas e objetos celestes mais fracos.',
+                points: 20
+            },
+            {
+                question: 'Quanto tempo, em média, os olhos precisam para se adaptar completamente à escuridão e ver mais estrelas?',
+                options: ['Cerca de 5 minutos.', 'De 20 a 30 minutos.', 'Apenas alguns segundos.', 'Uma hora ou mais.', 'Não é necessário tempo de adaptação, vemos tudo imediatamente.'],
+                answer: 'De 20 a 30 minutos.',
+                explanation: 'As pupilas e as células sensíveis à luz no olho precisam desse tempo para se ajustar ao ambiente escuro, permitindo ver objetos mais tênues.',
+                points: 20
+            },
+            {
+                question: 'Por que é recomendado usar uma lanterna de luz vermelha para fazer anotações durante a observação do céu noturno?',
+                options: ['A luz vermelha é mais bonita no escuro.', 'A luz vermelha não atrapalha a adaptação dos olhos à escuridão.', 'A luz vermelha atraem menos mosquitos.', 'A luz vermelha ajuda a enxergar as estrelas mais longe.', 'É uma regra de segurança para não se perder no escuro.'],
+                answer: 'A luz vermelha não atrapalha a adaptação dos olhos à escuridão.',
+                explanation: 'As células da retina sensíveis à pouca luz (bastonetes) são menos afetadas pela luz vermelha, permitindo que a visão noturna seja mantida enquanto se lê ou escreve.',
+                points: 30
+            },
+            {
+                question: 'Qual é a principal diferença entre um planeta visível a olho nu e uma estrela quando olhamos para o céu?',
+                options: ['Estrelas brilham mais forte que planetas.', 'Planetas piscam, enquanto estrelas têm um brilho constante.', 'Planetas parecem ter uma cor diferente das estrelas.', 'Estrelas são geralmente mais fáceis de encontrar do que planetas.', 'Planetas não piscam e têm um brilho mais firme, enquanto estrelas parecem piscar.'],
+                answer: 'Planetas não piscam e têm um brilho mais firme, enquanto estrelas parecem piscar.',
+                explanation: 'Esta é uma das maneiras mais fáceis de distinguir planetas de estrelas a olho nu, devido à diferença em seus tamanhos aparentes e à forma como a atmosfera os afeta.',
+                points: 30
+            },
+            {
+                question: 'A Via Láctea é melhor observada no Brasil durante qual estação do ano e em que condição da Lua?',
+                options: ['Verão, com Lua cheia.', 'Primavera, com Lua crescente.', 'Inverno, durante a Lua nova.', 'Outono, com Lua minguante.', 'Qualquer estação, desde que o céu esteja limpo.'],
+                answer: 'Inverno, durante a Lua nova.',
+                explanation: 'No inverno, o centro da Via Láctea está alto no céu no hemisfério sul, e a Lua nova garante o céu mais escuro, ideal para vê-la como uma faixa esbranquiçada.',
+                points: 30
+            },
+            {
+                question: 'Por que a visibilidade das constelações muda ao longo do ano?',
+                options: ['As constelações se movem muito rapidamente no espaço.', 'A Terra orbita o Sol, mudando nossa perspectiva noturna do espaço.', 'O Sol se esconde atrás de diferentes constelações a cada estação.', 'A Lua bloqueia a visão de certas constelações em algumas épocas.', 'As constelações se cansam e trocam de lugar no céu.'],
+                answer: 'A Terra orbita o Sol, mudando nossa perspectiva noturna do espaço.',
+                explanation: 'Conforme a Terra se move em sua órbita ao redor do Sol, o lado noturno do planeta aponta para diferentes direções do espaço, revelando diferentes constelações em cada estação.',
+                points: 20
+            },
+            {
+                question: 'No Brasil, qual é a constelação principal que domina o céu noturno durante o verão (Dezembro a Março)?',
+                options: ['Escorpião', 'Leão', 'Órion (Três Marias)', 'Pégaso', 'Cruzeiro do Sul'],
+                answer: 'Órion (Três Marias)',
+                explanation: 'Órion, com suas famosas "Três Marias", é uma das constelações mais proeminentes e fáceis de encontrar no céu de verão do Brasil.',
+                points: 10
+            },
+            {
+                question: 'Por que as noites de inverno são geralmente consideradas melhores para a observação astronômica no Brasil?',
+                options: ['O Sol está mais perto da Terra no inverno.', 'As noites são mais curtas e mais quentes.', 'O ar é mais seco e transparente, e as noites são mais longas.', 'Há mais chuvas de meteoros no inverno.', 'A Lua está sempre em fase nova no inverno.'],
+                answer: 'O ar é mais seco e transparente, e as noites são mais longas.',
+                explanation: 'O ar mais seco e a menor quantidade de vapor d\'água no inverno tornam o céu mais transparente, e as noites mais longas permitem mais tempo de observação.',
+                points: 30
+            },
+            {
+                question: 'Qual constelação contém a estrela Alpha Centauri, que é a estrela vizinha mais próxima do nosso sistema solar?',
+                options: ['Órion', 'Escorpião', 'Cruzeiro do Sul', 'Centauro', 'Cão Maior'],
+                answer: 'Centauro',
+                explanation: 'Centauro é uma constelação grande e brilhante no hemisfério sul, e é onde encontramos Alpha Centauri, nosso vizinho estelar mais próximo.',
+                points: 20
+            },
+            {
+                question: 'Qual é o movimento da Terra responsável pelo ciclo de dia e noite?',
+                options: ['Translação, o movimento da Terra ao redor do Sol.', 'Rotação, o movimento da Terra em torno de seu próprio eixo.', 'A inclinação do eixo da Terra.', 'O movimento da Lua ao redor da Terra.', 'O movimento aparente do Sol no céu.'],
+                answer: 'Rotação, o movimento da Terra em torno de seu próprio eixo.',
+                explanation: 'A rotação da Terra faz com que diferentes partes do planeta sejam iluminadas pelo Sol, criando o ciclo de dia e noite.',
+                points: 10
+            },
+            {
+                question: 'Por que não sentimos a Terra girando a uma velocidade de mais de 1.600 km por hora no equador?',
+                options: ['Porque a gravidade nos puxa para baixo e nos impede de sentir o movimento.', 'Porque a Terra gira muito devagar.', 'Porque tudo ao nosso redor (ar, casas, pessoas) gira junto conosco a uma velocidade constante.', 'Porque a Terra está parada no centro do universo.', 'Apenas astronautas podem sentir a rotação da Terra.'],
+                answer: 'Porque tudo ao nosso redor (ar, casas, pessoas) gira junto conosco a uma velocidade constante.',
+                explanation: 'Não sentimos o movimento porque ele é constante e tudo ao nosso redor, incluindo a atmosfera, se move junto com a gente, assim como dentro de um carro em velocidade constante.',
+                points: 20
+            },
+            {
+                question: 'Qual das seguintes opções é uma evidência da rotação da Terra?',
+                options: ['A existência de crateras na Lua.', 'O Pêndulo de Foucault, que parece mudar de direção ao longo do dia.', 'O fato de que existem estrelas de cores diferentes no céu.', 'O surgimento das marés nos oceanos.', 'A formação de arco-íris depois da chuva.'],
+                answer: 'O Pêndulo de Foucault, que parece mudar de direção ao longo do dia.',
+                explanation: 'O Pêndulo de Foucault oscila em um plano fixo no espaço, enquanto a Terra gira embaixo dele, fazendo com que o plano do pêndulo pareça mudar, provando a rotação terrestre.',
+                points: 30
+            },
+            {
+                question: 'A velocidade de rotação da Terra não é a mesma em todos os lugares. Onde a velocidade é maior?',
+                options: ['Nos polos (Polo Norte e Polo Sul).', 'Nas regiões temperadas (como o Sul do Brasil).', 'No equador.', 'Em altitudes elevadas, como no topo de montanhas.', 'Em oceanos e mares.'],
+                answer: 'No equador.',
+                explanation: 'O equador tem a maior circunferência, e como todos os pontos na Terra completam uma volta em 24 horas, os pontos no equador precisam percorrer uma distância maior, resultando na maior velocidade.',
+                points: 20
+            },
+            {
+                question: 'Os fusos horários foram criados para resolver qual problema relacionado à rotação da Terra?',
+                options: ['A diferença na duração dos dias e noites ao longo do ano.', 'O fato de que diferentes locais têm o "meio-dia" em momentos diferentes.', 'A necessidade de calcular a órbita da Lua.', 'A variação na velocidade de rotação em diferentes latitudes.', 'Para prever eclipses solares e lunares.'],
+                answer: 'O fato de que diferentes locais têm o "meio-dia" em momentos diferentes.',
+                explanation: 'Como a Terra gira, o Sol ilumina diferentes longitudes em momentos distintos, fazendo com que o meio-dia (quando o Sol está mais alto) ocorra em horários diferentes ao redor do mundo. Os fusos horários padronizam isso.',
+                points: 30
+            },
+            {
+                question: 'O que significa "movimento aparente" dos astros?',
+                options: ['É o movimento real das estrelas no espaço.', 'É a ilusão de que os astros se movem no céu, quando na verdade é a Terra que está se movendo.', 'É um truque de mágica que os astrônomos fazem com telescópios.', 'É quando um astro muda de cor no céu.', 'É o movimento que só pode ser visto com a ajuda de um aplicativo.'],
+                answer: 'É a ilusão de que os astros se movem no céu, quando na verdade é a Terra que está se movendo.',
+                explanation: 'Por estarmos na Terra, que está em constante movimento, parece que o Sol, a Lua e as estrelas estão se movendo ao nosso redor, mas é nossa perspectiva que muda.',
+                points: 20
+            },
+            {
+                question: 'Por que o Sol parece "nascer" no leste e "se pôr" no oeste todos os dias?',
+                options: ['Porque o Sol realmente gira ao redor da Terra a cada 24 horas.', 'É uma ilusão causada pela rotação da Terra de oeste para leste.', 'Devido à inclinação do eixo da Terra.', 'A força da gravidade do Sol puxa a Terra em sua órbita.', 'As nuvens no céu bloqueiam o Sol em diferentes horários.'],
+                answer: 'É uma ilusão causada pela rotação da Terra de oeste para leste.',
+                explanation: 'A Terra gira de oeste para leste, e isso cria a ilusão de que o Sol (e outros astros) se move na direção oposta, de leste para oeste.',
+                points: 10
+            },
+            {
+                question: 'A Lua, ao longo de um mês, parece mudar de forma (fases da Lua). Qual é a realidade por trás dessa mudança?',
+                options: ['A Lua é feita de um material que muda de forma.', 'É a Terra que lança sua sombra sobre a Lua, causando as fases.', 'A Lua está sempre redonda, mas vemos diferentes proporções da sua face iluminada pelo Sol, conforme ela orbita a Terra.', 'O Sol muda de tamanho, iluminando a Lua de formas diferentes.', 'As nuvens no céu lunar cobrem partes da Lua.'],
+                answer: 'A Lua está sempre redonda, mas vemos diferentes proporções da sua face iluminada pelo Sol, conforme ela orbita a Terra.',
+                explanation: 'A Lua é sempre esférica, e as fases que vemos são apenas a porção da face iluminada pelo Sol que está visível para nós na Terra, que muda conforme a Lua orbita nosso planeta.',
+                points: 20
+            },
+            {
+                question: 'O que é a retrogradação aparente dos planetas?',
+                options: ['Quando um planeta para de se mover no céu.', 'Quando um planeta parece se mover "para trás" no céu por um tempo, antes de retomar sua direção normal.', 'Quando um planeta gira em sentido contrário ao das estrelas.', 'É um fenômeno que só pode ser visto com telescópios muito potentes.', 'Quando um planeta muda de cor no céu.'],
+                answer: 'Quando um planeta parece se mover "para trás" no céu por um tempo, antes de retomar sua direção normal.',
+                explanation: 'Essa é uma ilusão de ótica que acontece quando a Terra, em sua órbita mais rápida, "ultrapassa" um planeta exterior, fazendo com que ele pareça andar em sentido contrário por algumas semanas ou meses.',
+                points: 40
+            },
+            {
+                question: 'Qual astrônomo, usando um telescópio, observou as fases de Vênus e as luas de Júpiter, fornecendo evidências importantes contra a visão geocêntrica (Terra no centro)?',
+                options: ['Copérnico', 'Ptolomeu', 'Galileu Galilei', 'Isaac Newton', 'Johannes Kepler'],
+                answer: 'Galileu Galilei',
+                explanation: 'Galileu foi um dos primeiros a usar o telescópio para observações astronômicas. Suas descobertas das fases de Vênus (mostrando que ele orbitava o Sol) e das luas de Júpiter (mostrando que nem tudo orbitava a Terra) foram cruciais para apoiar o modelo heliocêntrico.',
+                points: 30
+            },
+            {
+                question: 'O que é a "linha do terminador" no contexto do ciclo de dia e noite?',
+                options: ['O horizonte onde o Sol nasce e se põe.', 'A linha imaginária que separa o lado iluminado (dia) do lado escuro (noite) na Terra.', 'A linha que divide a Terra em hemisfério norte e sul.', 'O caminho que a Lua faz no céu noturno.', 'A borda da nossa galáxia, a Via Láctea.'],
+                answer: 'A linha imaginária que separa o lado iluminado (dia) do lado escuro (noite) na Terra.',
+                explanation: 'O terminador é a fronteira entre o dia e a noite na superfície terrestre, onde o Sol está nascendo ou se pondo.',
+                points: 20
+            },
+            {
+                question: 'Qual fenômeno ocorre durante a noite, na ausência da luz solar direta, que é essencial para as plantas?',
+                options: ['Fotossíntese intensa.', 'Produção de melatonina.', 'Principalmente a respiração.', 'Liberação de clorofila.', 'Elas crescem mais rápido.'],
+                answer: 'Principalmente a respiração.',
+                explanation: 'Durante a noite, as plantas principalmente respiram, consumindo oxigênio e liberando gás carbônico, que é o oposto da fotossíntese que ocorre de dia.',
+                points: 20
+            },
+            {
+                question: 'Nas regiões polares (Polo Norte e Polo Sul), a duração do dia e da noite é muito diferente. O que acontece durante o verão nessas regiões?',
+                options: ['Dias e noites têm a mesma duração.', 'Ocorre a "noite polar", com escuridão contínua por meses.', 'O Sol da meia-noite, com dia contínuo por meses.', 'Há apenas algumas horas de luz solar.', 'O Sol se esconde atrás das montanhas por algumas horas.'],
+                answer: 'O Sol da meia-noite, com dia contínuo por meses.',
+                explanation: 'Durante o verão nos polos, o Sol não se põe por longos períodos (meses), criando o fenômeno do "Sol da meia-noite" e dias contínuos.',
+                points: 30
+            },
+            {
+                question: 'Qual hormônio é produzido pelo corpo humano principalmente durante a noite e nos ajuda a sentir sono?',
+                options: ['Cortisol', 'Insulina', 'Adrenalina', 'Melatonina', 'Testosterona'],
+                answer: 'Melatonina',
+                explanation: 'A melatonina é conhecida como o "hormônio do sono" e sua produção aumenta com a escuridão, ajudando a regular o ritmo circadiano e a induzir o sono.',
+                points: 10
+            },
+            {
+                question: 'Qual é a principal razão para NUNCA olhar diretamente para o Sol, mesmo por um breve período?',
+                options: ['Pode causar dor de cabeça.', 'Pode danificar a retina e causar cegueira permanente.', 'Apenas se você estiver usando óculos de sol comuns.', 'Para não perder a adaptação dos olhos à escuridão.', 'Para evitar o calor excessivo.'],
+                answer: 'Pode danificar a retina e causar cegueira permanente.',
+                explanation: 'Os raios solares são tão intensos que podem queimar a retina do olho em segundos, causando danos irreversíveis sem que se sinta dor no momento.',
+                points: 20
+            },
+            {
+                question: 'Qual método seguro pode ser usado para observar o Sol de forma indireta e ver, por exemplo, suas manchas ou eclipses?',
+                options: ['Usar um telescópio comum sem filtros.', 'Usar óculos de sol escuros.', 'Projetar a imagem do Sol através de um pequeno furo em um cartão ou em uma câmara escura.', 'Olhar rapidamente para o Sol e desviar o olhar.', 'Usar o celular para tirar uma foto do Sol.'],
+                answer: 'Projetar a imagem do Sol através de um pequeno furo em um cartão ou em uma câmara escura.',
+                explanation: 'A projeção da imagem do Sol em uma superfície (como papel ou dentro de uma caixa escura) é um método seguro e eficaz para observá-lo indiretamente.',
+                points: 20
+            },
+            {
+                question: 'Por que o céu geralmente é azul durante o dia?',
+                options: ['Porque a atmosfera absorve todas as outras cores da luz.', 'As moléculas do ar espalham mais a luz azul do Sol em todas as direções.', 'É a cor do oceano refletida na atmosfera.', 'O Sol emite apenas luz azul durante o dia.', 'As nuvens são azuis e dão a cor ao céu.'],
+                answer: 'As moléculas do ar espalham mais a luz azul do Sol em todas as direções.',
+                explanation: 'As pequenas moléculas de ar espalham a luz azul (que tem comprimento de onda menor) mais eficientemente do que as outras cores, fazendo com que o céu inteiro pareça azul.',
+                points: 20
+            },
+            {
+                question: 'A Lua pode ser visível durante o dia. Em quais fases e horários ela é mais facilmente observada durante o dia?',
+                options: ['Somente na Lua Nova, à noite.', 'Na Lua Cheia, ao meio-dia.', 'Na Lua Crescente à tarde e na Lua Minguante pela manhã.', 'Em qualquer fase, desde que o céu esteja limpo.', 'A Lua é visível apenas à noite.'],
+                answer: 'Na Lua Crescente à tarde e na Lua Minguante pela manhã.',
+                explanation: 'A Lua Crescente pode ser vista do meio da tarde até a noite, e a Lua Minguante pode ser vista da madrugada até o meio da manhã.',
+                points: 30
+            },
+            {
+                question: 'Qual é a ordem correta das quatro fases principais da Lua?',
+                options: ['Nova, Cheia, Crescente, Minguante.', 'Nova, Quarto Crescente, Cheia, Quarto Minguante.', 'Quarto Crescente, Nova, Quarto Minguante, Cheia.', 'Cheia, Minguante, Nova, Crescente.', 'Crescente, Minguante, Cheia, Nova.'],
+                answer: 'Nova, Quarto Crescente, Cheia, Quarto Minguante.',
+                explanation: 'O ciclo começa com a Lua Nova, passa pelo Quarto Crescente, atinge a Lua Cheia e finaliza com o Quarto Minguante antes de retornar à Lua Nova.',
+                points: 10
+            },
+            {
+                question: 'Durante a fase de Lua Nova, por que não conseguimos ver a Lua no céu?',
+                options: ['A Lua está muito longe da Terra nessa fase.', 'A Lua está entre a Terra e o Sol, e a face iluminada não está virada para nós.', 'A Terra lança uma sombra sobre a Lua nessa fase.', 'A Lua se esconde atrás do Sol.', 'As nuvens sempre cobrem a Lua durante a fase nova.'],
+                answer: 'A Lua está entre a Terra e o Sol, e a face iluminada não está virada para nós.',
+                explanation: 'Na Lua Nova, a Lua está alinhada entre a Terra e o Sol. A face que está iluminada pelo Sol é a que está voltada para o Sol, e a face escura está voltada para a Terra, tornando-a invisível para nós.',
+                points: 20
+            },
+            {
+                question: 'Qual é a duração aproximada de um ciclo completo das fases da Lua (de uma Lua Nova até a próxima Lua Nova)?',
+                options: ['Cerca de 7 dias.', 'Cerca de 24 horas.', 'Cerca de 27,3 dias (mês sideral).', 'Cerca de 29,5 dias (mês sinódico).', 'Cerca de 365 dias.'],
+                answer: 'Cerca de 29,5 dias (mês sinódico).',
+                explanation: 'O ciclo completo das fases da Lua, do ponto de vista da Terra, leva aproximadamente 29,5 dias, conhecido como mês sinódico.',
+                points: 20
+            },
+            {
+                question: 'Quando a Lua está na fase de Quarto Crescente no hemisfério sul, qual lado dela está iluminado para o observador na Terra?',
+                options: ['O lado esquerdo.', 'O lado direito.', 'Completamente iluminada.', 'Completamente escura.', 'Apenas a parte de cima.'],
+                answer: 'O lado direito.',
+                explanation: 'No hemisfério sul, no Quarto Crescente, vemos a metade direita da Lua iluminada. Em algumas culturas, parece um "D" de "Direita".',
+                points: 20
+            },
+            {
+                question: 'O que são as marés oceânicas e qual corpo celeste tem a maior influência sobre elas?',
+                options: ['São as ondas causadas pelo vento, e o Sol é o principal responsável.', 'São mudanças no nível do mar causadas pela atração gravitacional do Sol e, principalmente, da Lua.', 'São correntes oceânicas que se movem de um polo a outro, influenciadas pela rotação da Terra.', 'É o efeito do aquecimento global nos oceanos.', 'Apenas um mito antigo, elas não existem de verdade.'],
+                answer: 'São mudanças no nível do mar causadas pela atração gravitacional do Sol e, principalmente, da Lua.',
+                explanation: 'As marés são o resultado da atração gravitacional diferencial da Lua e, em menor grau, do Sol, que "puxam" a água dos oceanos, criando duas marés altas e duas marés baixas por dia.',
+                points: 20
+            },
+            {
+                question: 'Em qual alinhamento Sol-Terra-Lua ocorrem as marés de sizígia (marés mais altas e mais baixas)?',
+                options: ['Quando a Lua está em Quarto Crescente ou Quarto Minguante.', 'Quando a Terra está entre a Lua e o Sol (Lua Cheia) ou a Lua está entre o Sol e a Terra (Lua Nova).', 'Quando a Lua está no ponto mais distante da Terra em sua órbita.', 'Apenas quando ocorre um eclipse.', 'Não existe relação entre a posição da Lua e a intensidade das marés.'],
+                answer: 'Quando a Terra está entre a Lua e o Sol (Lua Cheia) ou a Lua está entre o Sol e a Terra (Lua Nova).',
+                explanation: 'Nessas configurações (sizígia), as forças gravitacionais do Sol e da Lua se somam, resultando em marés mais extremas (altas e baixas).',
+                points: 30
+            },
+            {
+                question: 'Por que não temos um eclipse solar ou lunar todo mês, já que a Lua orbita a Terra mensalmente?',
+                options: ['Porque a Terra e a Lua se movem muito devagar.', 'A inclinação da órbita da Lua em relação à órbita da Terra ao redor do Sol.', 'O Sol é muito grande para ser completamente coberto.', 'A Lua muda de fase rapidamente, impedindo o alinhamento.', 'Os eclipses são eventos aleatórios e não podem ser previstos.'],
+                answer: 'A inclinação da órbita da Lua em relação à órbita da Terra ao redor do Sol.',
+                explanation: 'A órbita da Lua é inclinada em cerca de 5 graus em relação à órbita da Terra. Eclipses só ocorrem quando a Lua, a Terra e o Sol estão perfeitamente alinhados e a Lua está nos "nodos" (pontos onde as órbitas se cruzam).',
+                points: 40
+            },
+            {
+                question: 'Qual é o papel da Lua na estabilização do eixo de inclinação da Terra?',
+                options: ['A Lua faz o eixo da Terra inclinar mais, causando maiores variações climáticas.', 'A Lua não tem influência sobre o eixo da Terra.', 'A Lua ajuda a manter a inclinação do eixo da Terra relativamente estável, o que contribui para um clima mais equilibrado e a habitabilidade do planeta.', 'A Lua causa a rotação da Terra em torno de seu eixo.', 'A Lua faz a Terra se mover mais rápido em sua órbita.'],
+                answer: 'A Lua ajuda a manter a inclinação do eixo da Terra relativamente estável, o que contribui para um clima mais equilibrado e a habitabilidade do planeta.',
+                explanation: 'A atração gravitacional da Lua atua como um "freio" ou "estabilizador" para o eixo da Terra, evitando grandes oscilações que causariam mudanças climáticas drásticas, tornando nosso planeta mais habitável.',
+                points: 40
+            },
+            {
+                question: 'O que significa realizar "observações sistemáticas" do céu?',
+                options: ['Olhar para o céu apenas quando há eventos especiais, como eclipses.', 'Observar o céu de forma organizada, registrando as observações em intervalos regulares e usando métodos consistentes.', 'Usar um telescópio muito potente para ver objetos distantes.', 'Olhar para o céu apenas por diversão, sem registrar nada.', 'Fazer anotações apenas quando se vê algo muito diferente ou novo.'],
+                answer: 'Observar o céu de forma organizada, registrando as observações em intervalos regulares e usando métodos consistentes.',
+                explanation: 'Observações sistemáticas são metódicas e regulares, com o objetivo de detectar padrões, mudanças e fazer descobertas ao longo do tempo.',
+                points: 20
+            },
+            {
+                question: 'Por que a paciência e a disciplina são qualidades importantes para quem faz observações sistemáticas do céu?',
+                options: ['Porque é preciso esperar muitos anos para que as constelações mudem de forma.', 'Porque os resultados e descobertas podem demorar semanas, meses ou até anos para aparecer.', 'Para conseguir montar o equipamento em locais muito escuros.', 'Para conseguir ficar acordado até de madrugada observando.', 'Para aprender todos os nomes das estrelas.'],
+                answer: 'Porque os resultados e descobertas podem demorar semanas, meses ou até anos para aparecer.',
+                explanation: 'Muitos fenômenos celestes são lentos ou periódicos, e a persistência em observar e registrar por longos períodos é crucial para notar padrões e fazer descobertas.',
+                points: 20
+            },
+            {
+                question: 'Um estudante decide acompanhar as fases da Lua por um mês, desenhando a forma da Lua a cada noite. Que tipo de observação sistemática ele está realizando?',
+                options: ['Busca por objetos novos.', 'Monitoramento de um objeto variável.', 'Contagem de meteoros.', 'Observação de planetas em retrogradação.', 'Observação de fenômenos sazonais especiais.'],
+                answer: 'Monitoramento de um objeto variável.',
+                explanation: 'As fases da Lua representam uma mudança regular na aparência de um objeto celeste, o que se encaixa no monitoramento de objetos variáveis.',
+                points: 20
+            },
+            {
+                question: 'O que é a reflexão da luz?',
+                options: ['Quando a luz muda de direção ao passar de um material para outro.', 'Quando a luz se espalha em todas as cores do arco-íris.', 'Quando a luz "ricocheteia" em uma superfície e volta.', 'Quando a luz é completamente absorvida por um objeto.', 'Quando a luz acelera muito ao passar por um material.'],
+                answer: 'Quando a luz "ricocheteia" em uma superfície e volta.',
+                explanation: 'A reflexão ocorre quando a luz atinge uma superfície e é devolvida, como acontece em um espelho.',
+                points: 10
+            },
+            {
+                question: 'O fenômeno que faz um lápis parecer "quebrado" ou torto quando está dentro de um copo com água é um exemplo de:',
+                options: ['Reflexão da luz.', 'Dispersão da luz.', 'Refração da luz.', 'Absorção da luz.', 'Difração da luz.'],
+                answer: 'Refração da luz.',
+                explanation: 'A refração ocorre quando a luz muda de direção ao passar de um meio (ar) para outro (água) porque sua velocidade muda, criando a ilusão de que o lápis está "quebrado".',
+                points: 20
+            },
+            {
+                question: 'Qual instrumento óptico usa dois espelhos planos inclinados a 45° para permitir que se veja por cima de obstáculos, como em um submarino?',
+                options: ['Luneta', 'Microscópio', 'Lupa', 'Periscópio', 'Câmera fotográfica'],
+                answer: 'Periscópio',
+                explanation: 'O periscópio usa uma série de espelhos (ou prismas) para desviar a trajetória da luz e permitir a observação de um ponto escondido ou elevado.',
+                points: 20
+            },
+            {
+                question: 'Qual é a principal diferença entre uma luneta (telescópio refrator) e um telescópio refletor?',
+                options: ['Lunetas são mais baratas, e refletores são mais caros.', 'Lunetas usam espelhos para coletar luz, enquanto refletores usam lentes.', 'Lunetas são melhores para objetos fracos, e refletores para objetos brilhantes.', 'Lunetas usam lentes para coletar e focar a luz, enquanto refletores usam espelhos.', 'Lunetas sempre produzem imagens coloridas, e refletores, apenas em preto e branco.'],
+                answer: 'Lunetas usam lentes para coletar e focar a luz, enquanto refletores usam espelhos.',
+                explanation: 'Lunetas são refratores (usam lentes) e telescópios refletores (usam espelhos) para formar a imagem.',
+                points: 30
+            }
+        ];
+
+
+        // --- FUNÇÕES GERAIS E DE TELA ---
+        function showScreen(screenToShow) {
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.add('hidden'));
+            screenToShow.classList.remove('hidden');
+        }
+
+        function toggleButtonLoader(button, show) {
+            const buttonText = button.querySelector('.button-text');
+            const loader = button.querySelector('.loader');
+            if (buttonText && loader) {
+                buttonText.style.display = show ? 'none' : 'inline';
+                loader.style.display = show ? 'inline-block' : 'none';
+            }
+            button.disabled = show;
+        }
+
+        async function callAppsScript(action, data) {
+            try {
+                const response = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'cors',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8', },
+                    body: JSON.stringify({ action, ...data })
+                });
+                if (!response.ok) { throw new Error(`HTTP error! status: ${response.status}`); }
+                return await response.json();
+            } catch (error) {
+                console.error("Erro ao contatar o Apps Script:", error);
+                return { status: 'error', message: 'Falha de comunicação. Verifique a publicação do script e sua conexão.' };
+            }
+        }
+       
+        function capitalizeName(name) {
+            return name.toLowerCase().split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+        }
+
+        function handleSuccessfulLogin(userData) {
+            const firstName = userData.name.split(' ')[0];
+            loggedInUser = { ...userData, firstName };
+            sessionStorage.setItem('loggedInUser', JSON.stringify(loggedInUser));
+            playerFirstNameEl.textContent = firstName;
+            showScreen(videoScreen);
+        }
+
+        // --- LÓGICA DE LOGIN E CADASTRO ---
+        loginButton.addEventListener('click', async () => {
+            const code = loginCodeInput.value.trim();
+            const password = loginPasswordInput.value.trim();
+            loginMessage.textContent = '';
+            if (!code || !password) {
+                loginMessage.textContent = 'Preencha o código e a senha.';
+                return;
+            }
+            toggleButtonLoader(loginButton, true);
+            const result = await callAppsScript('login', { code, password });
+            toggleButtonLoader(loginButton, false);
+            if (result.status === 'success') {
+                handleSuccessfulLogin({ name: result.name, code: code, turma: result.turma });
+            } else if (result.status === 'not_found') {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                registerCodeInput.value = code;
+                registerCodeInput.removeAttribute('readonly');
+            } else {
+                loginMessage.textContent = result.message || 'Ocorreu um erro.';
+            }
+        });
+       
+        goToRegisterButton.addEventListener('click', () => {
+            loginForm.classList.add('hidden');
+            registerForm.classList.remove('hidden');
+            loginMessage.textContent = '';
+            registerCodeInput.removeAttribute('readonly');
+            registerCodeInput.value = '';
+        });
+
+        registerButton.addEventListener('click', async () => {
+            const rawName = registerNameInput.value.trim();
+            const turma = registerClassInput.value;
+            const code = registerCodeInput.value.trim();
+            const password = registerPasswordInput.value.trim();
+            registerMessage.textContent = '';
+            if (!rawName || !turma || !code || !password) {
+                registerMessage.textContent = 'Todos os campos são obrigatórios.';
+                return;
+            }
+            const name = capitalizeName(rawName);
+            toggleButtonLoader(registerButton, true);
+            const data = { name, turma, code, password };
+            const result = await callAppsScript('register', data);
+            toggleButtonLoader(registerButton, false);
+            if (result.status === 'success') {
+                handleSuccessfulLogin({ name: name, code: code, turma: turma });
+            } else {
+                registerMessage.textContent = result.message || 'Ocorreu um erro.';
+            }
+        });
+
+        backToLoginButton.addEventListener('click', () => {
+            registerForm.classList.add('hidden');
+            loginForm.classList.remove('hidden');
+            registerMessage.textContent = '';
+        });
+
+        loginPasswordInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') loginButton.click(); });
+        loginCodeInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') loginButton.click(); });
+        registerPasswordInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') registerButton.click(); });
+        registerCodeInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') registerButton.click(); });
+        registerNameInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') registerButton.click(); });
+
+        window.addEventListener('load', () => {
+            const user = sessionStorage.getItem('loggedInUser');
+            if (user) {
+                loggedInUser = JSON.parse(user);
+                playerFirstNameEl.textContent = loggedInUser.firstName;
+                showScreen(videoScreen);
+            } else {
+                showScreen(loginScreen);
+            }
+            updateScoreDisplay();
+        });
+       
+        // --- LÓGICA DO VÍDEO ---
+        let player;
+        let progressCheckInterval;
+        let maxWatchedTime = 0;
+
+        function updateScoreDisplay() {
+            document.querySelectorAll('.score-display').forEach(el => el.textContent = score);
+        }
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '100%',
+                width: '100%',
+                videoId: 'RsdzUIQyrbc',
+                playerVars: { 'playsinline': 1, 'rel': 0, 'controls': 1 },
+                events: { 'onReady': onPlayerReady, 'onStateChange': onPlayerStateChange }
+            });
+        }
+
+        function onPlayerReady(event) {
+            maxWatchedTime = 0;
+            videoPointsInvalidated = false;
+        }
+
+        function onPlayerStateChange(event) {
+            if (event.data == YT.PlayerState.PLAYING) {
+                clearInterval(progressCheckInterval); 
+                progressCheckInterval = setInterval(() => {
+                    const currentTime = player.getCurrentTime();
+                    const duration = player.getDuration();
+                    const isMuted = player.isMuted();
+                    const playbackRate = player.getPlaybackRate();
+                    const scoreTextEl = videoScreen.querySelector('.score-display').parentElement;
+
+                    if (currentTime > maxWatchedTime + 1.5) {
+                        player.seekTo(maxWatchedTime, true);
+                    } else if (currentTime > maxWatchedTime) {
+                        maxWatchedTime = currentTime;
+                    }
+                   
+                    if (isMuted || playbackRate !== 1) {
+                        videoPointsInvalidated = true;
+                    }
+
+                    if(videoPointsInvalidated) {
+                        score = 0;
+                        scoreTextEl.classList.add('text-red-500');
+                    } else if (duration > 0) {
+                        const potentialScore = (maxWatchedTime / duration) * 1000;
+                        score = Math.floor(potentialScore / 10) * 10;
+                        scoreTextEl.classList.remove('text-red-500');
+                    }
+                    updateScoreDisplay();
+
+                    if ((maxWatchedTime / duration) >= 0.9) {
+                        if (continueBtn.disabled) {
+                            continueBtn.disabled = false;
+                            continueBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                        }
+                    }
+                }, 500);
+            } else {
+                clearInterval(progressCheckInterval);
+            }
+        }
+
+        continueBtn.addEventListener('click', () => {
+            if (!continueBtn.disabled) {
+                showScreen(gameScreen);
+                startGame();
+            }
+        });
+
+        skipVideoBtn.addEventListener('click', () => {
+            score = 0;
+            updateScoreDisplay();
+            showScreen(gameScreen);
+            startGame();
+        });
+
+        // --- LÓGICA DO QUIZ ---
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startGame() {
+            if(player && typeof player.stopVideo === 'function') {
+                player.stopVideo();
+            }
+            currentQuestionIndex = 0;
+            shuffledQuestions = shuffleArray([...questions]);
+            startTime = new Date();
+            updateScoreDisplay();
+            displayNextQuestion();
+        }
+
+        function displayNextQuestion() {
+            if (currentQuestionIndex >= shuffledQuestions.length) {
+                endGame(true); // Finaliza o jogo se todas as questões foram respondidas
+                return;
+            }
+
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+            questionContainer.textContent = currentQuestion.question;
+            optionsContainer.innerHTML = '';
+
+            const shuffledOptions = shuffleArray([...currentQuestion.options]);
+
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('option-button', 'w-full', 'bg-white/10', 'text-white', 'text-lg', 'sm:text-xl', 'font-bold', 'py-4', 'px-2', 'rounded-xl', 'shadow-lg', 'border-violet-400', 'hover:bg-violet-500/30');
+                button.addEventListener('click', handleAnswer);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function handleAnswer(e) {
+            const selectedOption = e.target.textContent;
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+            const correctAnswer = currentQuestion.answer;
+            const explanation = currentQuestion.explanation;
+
+            optionsContainer.querySelectorAll('button').forEach(btn => btn.disabled = true);
+
+            if (selectedOption === correctAnswer) {
+                score += currentQuestion.points;
+                showFeedback(`+${currentQuestion.points} Pontos! 🎉`, explanation, true);
+                e.target.classList.remove('bg-white/10', 'border-violet-400', 'hover:bg-violet-500/30');
+                e.target.classList.add('bg-green-500', 'border-green-700', 'text-white');
+            } else {
+                const wrongFeedbackMsg = `Ops! A resposta certa é "${correctAnswer}".`;
+                showFeedback(wrongFeedbackMsg, explanation, false);
+                 e.target.classList.remove('bg-white/10', 'border-violet-400', 'hover:bg-violet-500/30');
+                e.target.classList.add('bg-red-500', 'border-red-700', 'text-white');
+            }
+           
+            updateScoreDisplay();
+            currentQuestionIndex++;
+        }
+
+        function showFeedback(message, explanation, isCorrect) {
+            feedbackEl.innerHTML = `
+                <strong class="block text-3xl mb-2">${message}</strong>
+                <span class="text-xl mt-2 block font-normal">${explanation}</span>
+                <button id="feedback-continue-btn" class="mt-6 w-full bg-white/20 text-white font-bold py-3 rounded-xl hover:bg-white/30 transition option-button border-white/30">Continuar →</button>
+            `;
+           
+            const colorClass = isCorrect ? 'bg-gradient-to-br from-green-400 to-emerald-600' : 'bg-gradient-to-br from-red-400 to-rose-600';
+            feedbackEl.className = `fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 p-6 sm:p-8 rounded-2xl text-white text-2xl font-bold shadow-2xl w-11/12 max-w-sm text-center transition-all duration-300 ease-in-out ${colorClass} opacity-0 scale-90`;
+           
+            feedbackEl.classList.remove('pointer-events-none');
+           
+            requestAnimationFrame(() => {
+                feedbackEl.classList.remove('opacity-0', 'scale-90');
+            });
+
+            const hideAndContinue = () => {
+                feedbackEl.classList.add('opacity-0', 'scale-90', 'pointer-events-none');
+                setTimeout(displayNextQuestion, 300); // Wait for animation
+            };
+
+            document.getElementById('feedback-continue-btn').addEventListener('click', hideAndContinue, { once: true });
+        }
+       
+        function getMotivationalMessage(finalScore) {
+            if (finalScore >= 1000) {
+                return "Excelente, " + loggedInUser.firstName + "! Você domina a ciência! 🏆";
+            } else if (finalScore >= 500) {
+                return "Muito bem, " + loggedInUser.firstName + "! Continue praticando para ficar ainda melhor. 👍";
+            } else {
+                return "Não desista, " + loggedInUser.firstName + "! Cada tentativa é um passo para aprender mais. ✨";
+            }
+        }
+       
+        // --- LÓGICA DE FIM DE JOGO E RANKING ---
+        function resetGame() {
+            score = 0;
+            currentQuestionIndex = 0;
+            videoPointsInvalidated = false;
+            maxWatchedTime = 0;
+            startTime = null;
+
+            updateScoreDisplay();
+           
+            if (player && typeof player.seekTo === 'function') {
+                player.seekTo(0, true);
+                player.stopVideo();
+            }
+           
+            continueBtn.disabled = true;
+            continueBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            videoScreen.querySelector('.score-display').parentElement.classList.remove('text-red-500');
+
+            showScreen(videoScreen);
+        }
+
+        async function endGame(allQuestionsAnswered = false) {
+            let finalScore = score;
+            bonusMessageEl.textContent = '';
+           
+            if (allQuestionsAnswered){
+                 finalScore += 500; // Bônus por terminar todas as questões
+                 bonusMessageEl.textContent = `+500 pontos de bônus por terminar o jogo!`;
+            }
+
+            const endTime = new Date();
+            const timeSpent = Math.round((endTime - startTime) / 1000);
+           
+            showScreen(endScreen);
+            endScreenContent.classList.remove('hidden');
+            playAgainButton.classList.remove('hidden');
+            backFromRankingButton.classList.add('hidden');
+            document.getElementById('final-score').textContent = finalScore;
+            finalMessageEl.textContent = getMotivationalMessage(finalScore);
+           
+            const result = await callAppsScript('saveScoreAndGetRanking', { 
+                fullName: loggedInUser.name, 
+                turma: loggedInUser.turma, 
+                score: finalScore, 
+                time: timeSpent,
+                nomeDoJogo: NOME_DESTE_JOGO,
+                code: loggedInUser.code
+            });
+           
+            if (result.status === 'success') {
+                populateRankingTable(result.ranking, loggedInUser.code);
+            } else {
+                document.getElementById('ranking-body').innerHTML = `<tr><td colspan="4" class="p-4 text-center text-red-500">${result.message}</td></tr>`;
+            }
+        }
+       
+        async function displayRanking() {
+            showScreen(endScreen);
+            endScreenContent.classList.add('hidden');
+            playAgainButton.classList.add('hidden');
+            backFromRankingButton.classList.remove('hidden');
+
+            const result = await callAppsScript('getRanking', { nomeDoJogo: NOME_DESTE_JOGO });
+            if (result.status === 'success') {
+                const userCode = loggedInUser ? loggedInUser.code : null;
+                populateRankingTable(result.ranking, userCode);
+            } else {
+                document.getElementById('ranking-body').innerHTML = `<tr><td colspan="4" class="p-4 text-center text-red-500">${result.message}</td></tr>`;
+            }
+        }
+
+        viewRankingButton.addEventListener('click', displayRanking);
+       
+        backFromRankingButton.addEventListener('click', () => {
+            showScreen(loginScreen);
+        });
+
+        function populateRankingTable(ranking, currentUserCode) {
+            const tbody = document.getElementById('ranking-body');
+            tbody.innerHTML = '';
+            if(!ranking || ranking.length === 0){
+                tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center">Ainda não há pontuações. Seja o primeiro!</td></tr>`;
+                return;
+            }
+            ranking.forEach((entry, index) => {
+                const isCurrentUser = currentUserCode && entry.code === currentUserCode;
+                const row = `
+                    <tr class="border-b border-white/10 ${isCurrentUser ? 'bg-yellow-500/30' : ''}">
+                        <td class="p-2 font-bold">${index + 1}</td>
+                        <td class="p-2">${entry.name}</td>
+                        <td class="p-2">${entry.score}</td>
+                        <td class="p-2">${entry.turma}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        playAgainButton.addEventListener('click', resetGame);
+
+    </script>
+</body>
+</html>
+
